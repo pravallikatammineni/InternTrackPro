@@ -2,6 +2,7 @@ let applications = JSON.parse(localStorage.getItem("applications")) || [];
 
 function renderApplications() {
     const list = document.getElementById("applicationList");
+    const searchText = document.getElementById("searchBox")?.value.toLowerCase() || "";
 
     if (applications.length === 0) {
         list.innerHTML = "No applications added yet.";
@@ -11,6 +12,13 @@ function renderApplications() {
     let html = "";
 
     applications.forEach((app, index) => {
+        if (
+            !app.company.toLowerCase().includes(searchText) &&
+            !app.role.toLowerCase().includes(searchText)
+        ) {
+            return;
+        }
+
         html += `
             <div class="card">
                 <h3>${app.company}</h3>
@@ -30,7 +38,24 @@ function renderApplications() {
         `;
     });
 
+    if (html === "") {
+        list.innerHTML = "No matching applications found.";
+        return;
+    }
+
     list.innerHTML = html;
+}
+
+function renderStats() {
+    const total = applications.length;
+    const selected = applications.filter(app => app.status === "Selected").length;
+    const rejected = applications.filter(app => app.status === "Rejected").length;
+
+    document.getElementById("stats").innerHTML = `
+        Total Applications: ${total}<br>
+        Selected: ${selected}<br>
+        Rejected: ${rejected}
+    `;
 }
 
 function deleteApplication(index) {
@@ -42,6 +67,7 @@ function deleteApplication(index) {
     );
 
     renderApplications();
+    renderStats();
 }
 
 function updateStatus(index, newStatus) {
@@ -53,6 +79,7 @@ function updateStatus(index, newStatus) {
     );
 
     renderApplications();
+    renderStats();
 }
 
 document.querySelector("button").addEventListener("click", () => {
@@ -73,9 +100,14 @@ document.querySelector("button").addEventListener("click", () => {
     );
 
     renderApplications();
+    renderStats();
 
     document.getElementById("company").value = "";
     document.getElementById("role").value = "";
 });
 
 renderApplications();
+renderStats();
+document
+    .getElementById("searchBox")
+    ?.addEventListener("input", renderApplications);
